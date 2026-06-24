@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>語彙カードと読みクイズ（週休3日制）</title>
+  <style>
+    :root{--bg:#f6f7fb;--card:#fff;--text:#1f2937;--sub:#6b7280;--accent:#2563eb;--border:#dbe3f0;--soft:#f8fbff;--ok:#15803d;--ng:#b91c1c}
+    *{box-sizing:border-box} body{margin:0;font-family:"Yu Gothic","Meiryo",sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+    .wrap{max-width:960px;margin:0 auto;padding:20px}.card{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.06);padding:22px;margin-bottom:18px}
+    h1,h2{margin-top:0}.sub{color:var(--sub);font-size:.98rem}.tabs,.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button,input,select{font:inherit}.tabBtn,button{border:none;border-radius:12px;padding:12px 16px;cursor:pointer;font-weight:700}.tabBtn.active,.primary{background:var(--accent);color:#fff}.tabBtn:not(.active),.secondary{background:#e5ecf8;color:#1e3a8a}.ghost{background:#eef2f7;color:#334155}
+    .panel{display:block}.hidden{display:none !important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.vocabGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}@media(max-width:700px){.grid,.vocabGrid{grid-template-columns:1fr}.question{font-size:2rem}}
+    label{display:block;font-weight:700;margin-bottom:6px} input,select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff}
+    .vocabItem{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff}.vocabHeader{width:100%;text-align:left;background:var(--soft);color:var(--text);border-radius:0;padding:16px;display:flex;justify-content:space-between;align-items:center;font-size:1.1rem}.vocabHeader span:last-child{color:var(--sub);font-size:.95rem}
+    .vocabBody{display:none;padding:16px;border-top:1px solid var(--border)}.vocabItem.open .vocabBody{display:block}.meaningBlock{margin-bottom:10px}.meaningLabel{font-weight:700;color:#1e3a8a;margin-bottom:2px}
+    .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-size:.95rem}.questionBox{text-align:center;padding:16px 10px;background:#f8fbff;border:1px solid #dceaff;border-radius:18px;margin:18px 0}.questionLabel{color:var(--sub);font-size:.95rem;margin-bottom:8px}.question{font-size:2.5rem;font-weight:800;letter-spacing:.06em}
+    .feedback{margin:10px 0 14px;padding:14px;border-radius:14px;font-weight:700;display:none}.ok{background:#ecfdf3;color:var(--ok);border:1px solid #bbf7d0;display:block}.ng{background:#fef2f2;color:var(--ng);border:1px solid #fecaca;display:block}.score{font-size:1.2rem;font-weight:800;margin:6px 0 10px}.resultList{padding-left:1.2em}.muted{color:var(--sub);font-size:.92rem}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>語彙カードと読みクイズ（週休3日制）</h1>
+    <div class="sub">語彙をタップすると、読み方と意味が開きます。上のボタンで語彙カードと読みクイズを切り替えられます。</div>
+    <div class="tabs">
+      <button class="tabBtn active" data-target="vocabPanel">語彙を見る</button>
+      <button class="tabBtn" data-target="quizPanel">読みクイズをする</button>
+    </div>
+  </div>
+
+  <div class="panel" id="vocabPanel">
+    <div class="card">
+      <h2>語彙カード</h2>
+      <div class="sub">単語をタップすると、読み・やさしい日本語・中国語・ベトナム語・ネパール語・シンハラ語・英語が表示されます。</div>
+      <label for="searchInput">語彙検索</label>
+      <input id="searchInput" type="text" placeholder="漢字・読み・意味で検索" />
+      <div class="controls">
+        <button class="secondary" id="openAllBtn">全部ひらく</button>
+        <button class="ghost" id="closeAllBtn">全部とじる</button>
+      </div>
+      <div class="vocabGrid" id="vocabGrid"></div>
+    </div>
+  </div>
+
+  <div class="panel hidden" id="quizPanel">
+    <div class="card">
+      <h2>読みクイズ</h2>
+      <div class="grid">
+        <div><label for="studentId">学籍番号</label><input id="studentId" type="text" placeholder="例：20260001" /></div>
+        <div><label for="studentName">名前</label><input id="studentName" type="text" placeholder="例：すずき はなこ" /></div>
+      </div>
+      <div class="grid" style="margin-top:12px;">
+        <div><label for="questionCount">問題数</label><select id="questionCount"><option value="10">10問</option><option value="20">20問</option><option value="50">50問</option></select></div>
+        <div><label for="mode">出題方法</label><select id="mode"><option value="random">ランダム</option><option value="fixed">1番から順番</option></select></div>
+      </div>
+      <div class="controls"><button class="primary" id="startBtn">はじめる</button></div>
+    </div>
+
+    <div class="card hidden" id="quizCard">
+      <div class="meta"><div id="studentInfo">学籍番号：　／　名前：</div><div id="progress">第1問</div></div>
+      <div class="questionBox"><div class="questionLabel">次のことばの読みを、ひらがなで答えましょう。</div><div class="question" id="questionText">労働時間</div></div>
+      <label for="answerInput">こたえ</label>
+      <div class="feedback" id="feedback"></div>
+      <input id="answerInput" type="text" placeholder="ひらがなで入力" autocomplete="off" />
+      <div class="muted">※ ひらがなで入力してください。</div>
+      <div class="controls"><button class="primary" id="checkBtn">答え合わせ</button><button class="secondary" id="hintBtn">ヒント</button><button class="secondary" id="showAnswerBtn">答えを見る</button><button class="secondary hidden" id="nextBtn">次の問題へ</button><button class="ghost" id="restartBtn">最初に戻る</button></div>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <h2>結果</h2>
+      <div id="resultStudent"></div>
+      <div class="score" id="scoreText"></div>
+      <div class="muted">まちがえた問題は下で確認できます。</div>
+      <ol class="resultList" id="mistakeList"></ol>
+      <div class="controls"><button class="primary" id="retryWrongBtn">まちがえた問題だけもう一度</button><button class="secondary" id="newQuizBtn">新しくやり直す</button></div>
+    </div>
+  </div>
+</div>
+<script>
+const WORDS = [
+{kanji:"労働時間",reading:"ろうどうじかん",jp:"働く時間。",zh:"劳动时间",vi:"thời gian lao động",ne:"काम गर्ने समय",si:"වැඩ කරන කාලය",en:"working hours"},
+{kanji:"賃金",reading:"ちんぎん",jp:"働いたことでもらうお金。",zh:"工资",vi:"tiền lương",ne:"ज्याला; तलब",si:"වැටුප",en:"wages"},
+{kanji:"観点",reading:"かんてん",jp:"物事を見る立場や考え方。",zh:"观点，角度",vi:"quan điểm, góc độ",ne:"दृष्टिकोण",si:"දෘෂ්ටිකෝණය",en:"point of view; perspective"},
+{kanji:"週休3日制",reading:"しゅうきゅうみっかせい",jp:"1週間に休日が3日ある働き方の制度。",zh:"周休三日制",vi:"chế độ nghỉ 3 ngày mỗi tuần",ne:"सातामा ३ दिन बिदा प्रणाली",si:"සතියේ දින 3 නිවාඩු ක්‍රමය",en:"three-day weekend system"},
+{kanji:"話題",reading:"わだい",jp:"みんなが話していること。",zh:"话题",vi:"chủ đề",ne:"चर्चाको विषय",si:"මාතෘකාව",en:"topic"},
+{kanji:"国家公務員",reading:"こっかこうむいん",jp:"国の役所で働く職員。",zh:"国家公务员",vi:"công chức nhà nước",ne:"सरकारी कर्मचारी",si:"රජයේ නිලධාරියා",en:"national public servant"},
+{kanji:"導入",reading:"どうにゅう",jp:"新しいものを取り入れて始めること。",zh:"引入",vi:"đưa vào, áp dụng",ne:"लागू गर्नु",si:"හඳුන්වා දීම",en:"introduction; implementation"},
+{kanji:"企業",reading:"きぎょう",jp:"商品やサービスを作って活動する会社。",zh:"企业",vi:"doanh nghiệp",ne:"उद्यम; कम्पनी",si:"ව්‍යාපාරික ආයතනය",en:"company; enterprise"},
+{kanji:"増やす",reading:"ふやす",jp:"多くする。",zh:"增加",vi:"tăng lên",ne:"बढाउनु",si:"වැඩි කිරීම",en:"increase"},
+{kanji:"魅力的",reading:"みりょくてき",jp:"人をひきつけるよさがあるようす。",zh:"有吸引力的",vi:"hấp dẫn",ne:"आकर्षक",si:"ආකර්ෂණීය",en:"attractive"},
+{kanji:"社員",reading:"しゃいん",jp:"会社で働いている人。",zh:"公司职员",vi:"nhân viên công ty",ne:"कम्पनी कर्मचारी",si:"සේවකයා",en:"employee"},
+{kanji:"正社員",reading:"せいしゃいん",jp:"期間の定めなく会社で働く社員。",zh:"正式员工，正式职员",vi:"nhân viên chính thức",ne:"स्थायी कर्मचारी",si:"ස්ථිර සේවකයා",en:"regular employee"},
+{kanji:"採用",reading:"さいよう",jp:"人を新しく職場に入れること。",zh:"录用，采用",vi:"tuyển dụng",ne:"भर्ना; नियुक्ति",si:"බඳවා ගැනීම",en:"hiring; recruitment"},
+{kanji:"アドバンテージ",reading:"あどばんてーじ",jp:"ほかより有利な点。",zh:"优势",vi:"lợi thế",ne:"फाइदा",si:"වාසිය",en:"advantage"},
+{kanji:"一括り",reading:"ひとくくり",jp:"いくつかをまとめて一つにすること。",zh:"一概而论，一并归类",vi:"gộp chung",ne:"एकै समूहमा राख्नु",si:"එකම ගොනුවකට එකතු කිරීම",en:"lumping together"},
+{kanji:"分類",reading:"ぶんるい",jp:"種類ごとに分けること。",zh:"分类",vi:"phân loại",ne:"वर्गीकरण",si:"වර්ගීකරණය",en:"classification"},
+{kanji:"総労働時間",reading:"そうろうどうじかん",jp:"全部合わせた働く時間。",zh:"总劳动时间",vi:"tổng thời gian lao động",ne:"कुल काम गर्ने समय",si:"මුළු වැඩ කරන කාලය",en:"total working hours"},
+{kanji:"減らす",reading:"へらす",jp:"少なくする。",zh:"减少",vi:"giảm bớt",ne:"घटाउनु",si:"අඩු කිරීම",en:"reduce"},
+{kanji:"短縮",reading:"たんしゅく",jp:"時間や長さを短くすること。",zh:"缩短",vi:"rút ngắn",ne:"छोटो बनाउनु",si:"කෙටි කිරීම",en:"shortening"},
+{kanji:"維持",reading:"いじ",jp:"そのままの状態を保つこと。",zh:"维持",vi:"duy trì",ne:"जोगाइराख्नु",si:"පවත්වාගෙන යාම",en:"maintain"},
+{kanji:"減額",reading:"げんがく",jp:"金額を少なくすること。",zh:"减额",vi:"giảm tiền",ne:"रकम घटाउनु",si:"මුදල අඩු කිරීම",en:"reduction in amount"},
+{kanji:"休日",reading:"きゅうじつ",jp:"休みの日。",zh:"休息日",vi:"ngày nghỉ",ne:"बिदाको दिन",si:"නිවාඩු දිනය",en:"holiday; day off"},
+{kanji:"賃金維持型",reading:"ちんぎんいじがた",jp:"賃金を減らさずに保つ形。",zh:"工资维持型",vi:"kiểu giữ nguyên lương",ne:"तलब कायम रहने प्रकार",si:"වැටුප පවත්වාගෙන යන ආකාරය",en:"wage-maintaining type"},
+{kanji:"パターン",reading:"ぱたーん",jp:"決まった型や形。",zh:"模式，类型",vi:"kiểu, mẫu",ne:"ढाँचा; प्रकार",si:"රටාව",en:"pattern"},
+{kanji:"現実的",reading:"げんじつてき",jp:"実際に行いやすいようす。",zh:"现实的",vi:"thực tế",ne:"यथार्थपरक",si:"ප්‍රායෝගික",en:"realistic"},
+{kanji:"制度",reading:"せいど",jp:"社会や組織で決められたしくみ。",zh:"制度",vi:"chế độ",ne:"प्रणाली",si:"ක්‍රමය",en:"system"},
+{kanji:"生産性",reading:"せいさんせい",jp:"どれだけ効率よく成果を出せるかという力。",zh:"生产率",vi:"năng suất",ne:"उत्पादकता",si:"ඵලදායිතාව",en:"productivity"},
+{kanji:"時給単価",reading:"じきゅうたんか",jp:"1時間あたりの賃金の金額。",zh:"时薪单价",vi:"mức lương theo giờ",ne:"घण्टाको ज्याला दर",si:"පැයක වැටුප් අගය",en:"hourly wage rate"},
+{kanji:"時間外労働",reading:"じかんがいろうどう",jp:"決められた時間をこえて働くこと。",zh:"加班劳动",vi:"lao động ngoài giờ",ne:"ओभरटाइम काम",si:"අමතර වැඩ කාලය",en:"overtime work"},
+{kanji:"割増賃金",reading:"わりましちんぎん",jp:"時間外労働などでもらう、ふつうより多い賃金。",zh:"加班工资",vi:"tiền lương tăng thêm",ne:"बढी दरको ज्याला",si:"අමතර වැටුප",en:"premium wage; overtime pay"},
+{kanji:"労働基準法",reading:"ろうどうきじゅんほう",jp:"働く人を守るための基本的な法律。",zh:"劳动基准法",vi:"Luật Tiêu chuẩn Lao động",ne:"श्रम मापदण्ड कानुन",si:"කම්කරු ප්‍රමිතී නීතිය",en:"Labor Standards Act"},
+{kanji:"下回る",reading:"したまわる",jp:"それより少ない、低い。",zh:"低于",vi:"thấp hơn",ne:"भन्दा तल पर्नु",si:"පහළ යාම",en:"fall below"},
+{kanji:"計算方法",reading:"けいさんほうほう",jp:"数字を出すためのやり方。",zh:"计算方法",vi:"phương pháp tính",ne:"गणना गर्ने तरिका",si:"ගණනය කිරීමේ ක්‍රමය",en:"calculation method"},
+{kanji:"同意",reading:"どうい",jp:"賛成して認めること。",zh:"同意",vi:"đồng ý",ne:"सहमति",si:"එකඟතාව",en:"consent; agreement"},
+{kanji:"労働時間短縮",reading:"ろうどうじかんたんしゅく",jp:"働く時間を短くすること。",zh:"缩短劳动时间",vi:"rút ngắn thời gian lao động",ne:"काम गर्ने समय घटाउनु",si:"වැඩ කාලය කෙටි කිරීම",en:"reduction of working hours"},
+{kanji:"賃金減額型",reading:"ちんぎんげんがくがた",jp:"賃金を減らす形。",zh:"工资减额型",vi:"kiểu giảm lương",ne:"तलब घटाउने प्रकार",si:"වැටුප අඩු කරන ආකාරය",en:"wage-reduction type"},
+{kanji:"労働条件",reading:"ろうどうじょうけん",jp:"賃金や時間など、働くときの条件。",zh:"劳动条件",vi:"điều kiện lao động",ne:"कामका सर्तहरू",si:"වැඩ කරන කොන්දේසි",en:"working conditions"},
+{kanji:"不利益変更",reading:"ふりえきへんこう",jp:"働く人にとって不利になるように条件を変えること。",zh:"不利益变更",vi:"thay đổi bất lợi",ne:"अहितकर परिवर्तन",si:"අවාසිදායක වෙනස්කම",en:"disadvantageous change"},
+{kanji:"希望者",reading:"きぼうしゃ",jp:"それをしたいと思っている人。",zh:"希望者",vi:"người mong muốn",ne:"इच्छुक व्यक्ति",si:"ඉල්ලුම්කරු; කැමති පුද්ගලයා",en:"applicant; willing person"},
+{kanji:"事情",reading:"じじょう",jp:"その人やその場にある特別な理由や状況。",zh:"情况，缘由",vi:"hoàn cảnh, lý do",ne:"परिस्थिति",si:"තත්ත්වය; හේතුව",en:"circumstances"},
+{kanji:"育児",reading:"いくじ",jp:"子どもを育てること。",zh:"育儿",vi:"chăm sóc con nhỏ",ne:"बच्चा हुर्काउनु",si:"දරුවන් රැකබලා ගැනීම",en:"childcare"},
+{kanji:"介護",reading:"かいご",jp:"高齢者や病気の人の世話をすること。",zh:"护理，照护",vi:"chăm sóc điều dưỡng",ne:"हेरचाह",si:"සත්කාරය",en:"caregiving"},
+{kanji:"離職",reading:"りしょく",jp:"仕事をやめて職場を離れること。",zh:"离职",vi:"nghỉ việc",ne:"नोकरी छोड्नु",si:"රැකියාවෙන් ඉවත්වීම",en:"leaving a job"},
+{kanji:"防止",reading:"ぼうし",jp:"起こらないようにふせぐこと。",zh:"防止",vi:"ngăn chặn",ne:"रोकथाम",si:"වැළැක්වීම",en:"prevention"},
+{kanji:"メリット",reading:"めりっと",jp:"よい点。",zh:"优点，好处",vi:"lợi ích",ne:"फाइदा",si:"වාසිය",en:"benefit; merit"},
+{kanji:"所定労働時間",reading:"しょていろうどうじかん",jp:"会社などであらかじめ決められている働く時間。",zh:"规定劳动时间",vi:"thời giờ lao động quy định",ne:"निर्धारित काम गर्ने समय",si:"නියමිත වැඩ කාලය",en:"prescribed working hours"},
+{kanji:"検討",reading:"けんとう",jp:"よく調べて考えること。",zh:"研究，探讨",vi:"xem xét, cân nhắc",ne:"विचार-विमर्श",si:"සලකා බැලීම",en:"consideration; review"},
+{kanji:"限定正社員",reading:"げんていせいしゃいん",jp:"地域や仕事などが限られている正社員。",zh:"限定正式员工",vi:"nhân viên chính thức có điều kiện giới hạn",ne:"सीमित नियमित कर्मचारी",si:"සීමා සහිත ස්ථිර සේවකයා",en:"limited regular employee"},
+{kanji:"多様",reading:"たよう",jp:"いろいろな種類があること。",zh:"多样",vi:"đa dạng",ne:"विविध",si:"විවිධත්වය",en:"diverse"},
+{kanji:"職務",reading:"しょくむ",jp:"仕事として担当する内容。",zh:"职务",vi:"nhiệm vụ công việc",ne:"कार्य दायित्व",si:"රාජකාරිය",en:"job duty; responsibility"}
+];
+
+const tabBtns=document.querySelectorAll('.tabBtn');
+const panels=document.querySelectorAll('.panel');
+tabBtns.forEach(btn=>btn.addEventListener('click',()=>{tabBtns.forEach(b=>b.classList.remove('active'));btn.classList.add('active');panels.forEach(p=>p.classList.add('hidden'));const target=document.getElementById(btn.dataset.target);target.classList.remove('hidden');target.scrollIntoView({behavior:'smooth',block:'start'});}));
+
+const vocabGrid=document.getElementById('vocabGrid');
+function renderVocab(list){
+  vocabGrid.innerHTML='';
+  list.forEach((w,i)=>{
+    const div=document.createElement('div');
+    div.className='vocabItem';
+    div.innerHTML=`<button class="vocabHeader" type="button"><span>${i+1}. ${w.kanji}</span><span>タップでひらく</span></button><div class="vocabBody"><div class="meaningBlock"><div class="meaningLabel">読み</div><div>${w.reading}</div></div><div class="meaningBlock"><div class="meaningLabel">やさしい日本語</div><div>${w.jp}</div></div><div class="meaningBlock"><div class="meaningLabel">中国語</div><div>${w.zh}</div></div><div class="meaningBlock"><div class="meaningLabel">ベトナム語</div><div>${w.vi}</div></div><div class="meaningBlock"><div class="meaningLabel">ネパール語</div><div>${w.ne}</div></div><div class="meaningBlock"><div class="meaningLabel">シンハラ語</div><div>${w.si}</div></div><div class="meaningBlock"><div class="meaningLabel">英語</div><div>${w.en}</div></div></div>`;
+    div.querySelector('.vocabHeader').addEventListener('click',()=>div.classList.toggle('open'));
+    vocabGrid.appendChild(div);
+  });
+}
+renderVocab(WORDS);
+document.getElementById('searchInput').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();const filtered=WORDS.filter(w=>Object.values(w).some(v=>String(v).toLowerCase().includes(q)));renderVocab(filtered);});
+document.getElementById('openAllBtn').addEventListener('click',()=>document.querySelectorAll('.vocabItem').forEach(x=>x.classList.add('open')));
+document.getElementById('closeAllBtn').addEventListener('click',()=>document.querySelectorAll('.vocabItem').forEach(x=>x.classList.remove('open')));
+
+const startBtn=document.getElementById('startBtn'),quizCard=document.getElementById('quizCard'),resultCard=document.getElementById('resultCard'),questionText=document.getElementById('questionText'),progress=document.getElementById('progress'),answerInput=document.getElementById('answerInput'),checkBtn=document.getElementById('checkBtn'),hintBtn=document.getElementById('hintBtn'),showAnswerBtn=document.getElementById('showAnswerBtn'),nextBtn=document.getElementById('nextBtn'),restartBtn=document.getElementById('restartBtn'),feedback=document.getElementById('feedback'),studentInfo=document.getElementById('studentInfo'),resultStudent=document.getElementById('resultStudent'),scoreText=document.getElementById('scoreText'),mistakeList=document.getElementById('mistakeList'),retryWrongBtn=document.getElementById('retryWrongBtn'),newQuizBtn=document.getElementById('newQuizBtn');
+let quizItems=[],currentIndex=0,score=0,checked=false,mistakes=[],hintUsed=false,answerShown=false;
+function shuffle(a){const c=[...a];for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]]}return c}
+function normalize(t){return (t||'').trim().replace(/\s+/g,'')}
+function buildQuiz(items){quizItems=items;currentIndex=0;score=0;checked=false;mistakes=[];hintUsed=false;answerShown=false;resultCard.classList.add('hidden');quizCard.classList.remove('hidden');renderQuestion();answerInput.focus()}
+function startQuizFromSettings(){const sid=document.getElementById('studentId').value.trim(),sname=document.getElementById('studentName').value.trim(),count=Number(document.getElementById('questionCount').value),mode=document.getElementById('mode').value;studentInfo.textContent=`学籍番号：${sid||'未入力'}　／　名前：${sname||'未入力'}`;resultStudent.textContent=studentInfo.textContent;let items=mode==='random'?shuffle(WORDS):[...WORDS];buildQuiz(items.slice(0,count))}
+function renderQuestion(){const item=quizItems[currentIndex];questionText.textContent=item.kanji;progress.textContent=`第${currentIndex+1}問 / ${quizItems.length}`;answerInput.value='';checked=false;hintUsed=false;answerShown=false;feedback.className='feedback';feedback.textContent='';nextBtn.classList.add('hidden');checkBtn.disabled=false;hintBtn.disabled=false;showAnswerBtn.disabled=false;checkBtn.classList.remove('hidden');hintBtn.classList.remove('hidden');showAnswerBtn.classList.remove('hidden')}
+function checkAnswer(){if(checked)return;const item=quizItems[currentIndex],user=normalize(answerInput.value),correct=normalize(item.reading);if(!user){feedback.className='feedback ng';feedback.textContent='こたえを入力するか、「ヒント」「答えを見る」を使ってください。';feedback.scrollIntoView({behavior:'smooth',block:'center'});return}checked=true;checkBtn.disabled=true;hintBtn.disabled=true;showAnswerBtn.disabled=true;checkBtn.classList.add('hidden');hintBtn.classList.add('hidden');showAnswerBtn.classList.add('hidden');nextBtn.classList.remove('hidden');nextBtn.focus();if(user===correct){score++;feedback.className='feedback ok';feedback.textContent=hintUsed?`〇 正解です！ヒントを使って、「${item.kanji}」を「${item.reading}」と読めました。`:`〇 正解です！「${item.kanji}」は「${item.reading}」です。`;feedback.scrollIntoView({behavior:'smooth',block:'center'})}else{mistakes.push(item);feedback.className='feedback ng';feedback.textContent=`× ちがいます。正解は「${item.reading}」です。`;feedback.scrollIntoView({behavior:'smooth',block:'center'})}}
+function showHint(){if(checked)return;const item=quizItems[currentIndex];hintUsed=true;const first=item.reading.charAt(0);const masked=first+'＿'.repeat(Math.max(item.reading.length-1,1));feedback.className='feedback ok';feedback.textContent=`ヒント：${masked}（${item.reading.length}文字）`;feedback.scrollIntoView({behavior:'smooth',block:'center'});answerInput.focus()}
+function showAnswer(){if(checked)return;const item=quizItems[currentIndex];answerShown=true;checked=true;checkBtn.disabled=true;hintBtn.disabled=true;showAnswerBtn.disabled=true;checkBtn.classList.add('hidden');hintBtn.classList.add('hidden');showAnswerBtn.classList.add('hidden');nextBtn.classList.remove('hidden');nextBtn.focus();mistakes.push(item);feedback.className='feedback ng';feedback.textContent=`答え：${item.reading}`;feedback.scrollIntoView({behavior:'smooth',block:'center'});answerInput.value=item.reading}
+function nextQuestion(){if(!checked)return;currentIndex++;if(currentIndex>=quizItems.length){showResults();return}renderQuestion();answerInput.focus()}
+function showResults(){quizCard.classList.add('hidden');resultCard.classList.remove('hidden');scoreText.textContent=`${quizItems.length}問中 ${score}問正解`;mistakeList.innerHTML='';if(mistakes.length===0){const li=document.createElement('li');li.textContent='全問正解です。すばらしいです。';mistakeList.appendChild(li);retryWrongBtn.disabled=true}else{retryWrongBtn.disabled=false;mistakes.forEach(item=>{const li=document.createElement('li');li.textContent=`${item.kanji} → ${item.reading}`;mistakeList.appendChild(li)})}}
+startBtn.addEventListener('click',startQuizFromSettings);checkBtn.addEventListener('click',checkAnswer);hintBtn.addEventListener('click',showHint);showAnswerBtn.addEventListener('click',showAnswer);nextBtn.addEventListener('click',nextQuestion);restartBtn.addEventListener('click',()=>{quizCard.classList.add('hidden');resultCard.classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})});retryWrongBtn.addEventListener('click',()=>{if(mistakes.length>0)buildQuiz(shuffle(mistakes))});newQuizBtn.addEventListener('click',()=>{resultCard.classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})});answerInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!checked)checkAnswer();}});
+</script>
+</body>
+</html>
