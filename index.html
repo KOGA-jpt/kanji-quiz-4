@@ -12,10 +12,11 @@
     button,input,select{font:inherit}.tabBtn,button{border:none;border-radius:12px;padding:12px 16px;cursor:pointer;font-weight:700}.tabBtn.active,.primary{background:var(--accent);color:#fff}.tabBtn:not(.active),.secondary{background:#e5ecf8;color:#1e3a8a}.ghost{background:#eef2f7;color:#334155}
     .panel{display:block}.hidden{display:none !important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.vocabGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}@media(max-width:700px){.grid,.vocabGrid{grid-template-columns:1fr}.question{font-size:2rem}}
     label{display:block;font-weight:700;margin-bottom:6px} input,select{width:100%;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff}
+    .languageBox{margin-top:14px;margin-bottom:16px;max-width:460px;padding:15px 16px;background:#eef6ff;border:2px solid #b9d7ff;border-radius:14px}.languageBoxTitle{font-weight:800;color:#1e3a8a;font-size:1.05rem;margin-bottom:2px}.languageBoxText{color:#475569;font-size:.94rem;margin-bottom:10px}.languageBox select{border:1.5px solid #8fbdf5;background:#fff}.languageBox .muted{margin-top:6px}
     .vocabItem{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#fff}.vocabHeader{width:100%;text-align:left;background:var(--soft);color:var(--text);border-radius:0;padding:16px;display:flex;justify-content:space-between;align-items:center;font-size:1.1rem}.vocabHeader span:last-child{color:var(--sub);font-size:.95rem}
     .vocabBody{display:none;padding:16px;border-top:1px solid var(--border)}.vocabItem.open .vocabBody{display:block}.meaningBlock{margin-bottom:10px}.meaningLabel{font-weight:700;color:#1e3a8a;margin-bottom:2px}
     .meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--sub);font-size:.95rem}.questionBox{text-align:center;padding:16px 10px;background:#f8fbff;border:1px solid #dceaff;border-radius:18px;margin:18px 0}.questionLabel{color:var(--sub);font-size:.95rem;margin-bottom:8px}.question{font-size:2.5rem;font-weight:800;letter-spacing:.06em}
-    .feedback{margin:10px 0 14px;padding:14px;border-radius:14px;font-weight:700;display:none}.ok{background:#ecfdf3;color:var(--ok);border:1px solid #bbf7d0;display:block}.ng{background:#fef2f2;color:var(--ng);border:1px solid #fecaca;display:block}.score{font-size:1.2rem;font-weight:800;margin:6px 0 10px}.resultList{padding-left:1.2em}.muted{color:var(--sub);font-size:.92rem}
+    .feedback{margin-top:14px;padding:14px;border-radius:14px;font-weight:700;display:none}.ok{background:#ecfdf3;color:var(--ok);border:1px solid #bbf7d0;display:block}.ng{background:#fef2f2;color:var(--ng);border:1px solid #fecaca;display:block}.score{font-size:1.2rem;font-weight:800;margin:6px 0 10px}.resultList{padding-left:1.2em}.muted{color:var(--sub);font-size:.92rem}
   </style>
 </head>
 <body>
@@ -32,7 +33,23 @@
   <div class="panel" id="vocabPanel">
     <div class="card">
       <h2>語彙カード</h2>
-      <div class="sub">単語をタップすると、読み・やさしい日本語・中国語・ベトナム語・ネパール語・シンハラ語・英語が表示されます。</div>
+      <div class="sub">単語をタップすると、読み・やさしい日本語・選んだ言語の意味が表示されます。</div>
+      <div class="languageBox">
+        <div class="languageBoxTitle">翻訳する言語を選んでください</div>
+        <div class="languageBoxText">自分が使いたい言語を選ぶと、その言語の意味が表示されます。</div>
+        <label for="languageSelect">翻訳言語</label>
+        <select id="languageSelect">
+          <option value="zh">中文（中国語）</option>
+          <option value="vi">Tiếng Việt（ベトナム語）</option>
+          <option value="ne">नेपाली（ネパール語）</option>
+          <option value="si">සිංහල（シンハラ語）</option>
+          <option value="my">မြန်မာဘာသာ（ミャンマー語）</option>
+          <option value="mn">Монгол（モンゴル語）</option>
+          <option value="en">English（英語）</option>
+          <option value="all">すべて表示</option>
+        </select>
+        <div class="muted">※ 選んだ言語はこの端末に保存されます。</div>
+      </div>
       <label for="searchInput">語彙検索</label>
       <input id="searchInput" type="text" placeholder="漢字・読み・意味で検索" />
       <div class="controls">
@@ -65,7 +82,7 @@
       <input id="answerInput" type="text" placeholder="ひらがなで入力" autocomplete="off" />
       <div class="muted">※ ひらがなで入力してください。</div>
       <div class="controls"><button class="primary" id="checkBtn">答え合わせ</button><button class="secondary" id="hintBtn">ヒント</button><button class="secondary" id="showAnswerBtn">答えを見る</button><button class="secondary hidden" id="nextBtn">次の問題へ</button><button class="ghost" id="restartBtn">最初に戻る</button></div>
-    </div>
+      </div>
 
     <div class="card hidden" id="resultCard">
       <h2>結果</h2>
@@ -79,75 +96,115 @@
 </div>
 <script>
 const WORDS = [
-{kanji:"労働時間",reading:"ろうどうじかん",jp:"働く時間。",zh:"劳动时间",vi:"thời gian lao động",ne:"काम गर्ने समय",si:"වැඩ කරන කාලය",en:"working hours"},
-{kanji:"賃金",reading:"ちんぎん",jp:"働いたことでもらうお金。",zh:"工资",vi:"tiền lương",ne:"ज्याला; तलब",si:"වැටුප",en:"wages"},
-{kanji:"観点",reading:"かんてん",jp:"物事を見る立場や考え方。",zh:"观点，角度",vi:"quan điểm, góc độ",ne:"दृष्टिकोण",si:"දෘෂ්ටිකෝණය",en:"point of view; perspective"},
-{kanji:"週休3日制",reading:"しゅうきゅうみっかせい",jp:"1週間に休日が3日ある働き方の制度。",zh:"周休三日制",vi:"chế độ nghỉ 3 ngày mỗi tuần",ne:"सातामा ३ दिन बिदा प्रणाली",si:"සතියේ දින 3 නිවාඩු ක්‍රමය",en:"three-day weekend system"},
-{kanji:"話題",reading:"わだい",jp:"みんなが話していること。",zh:"话题",vi:"chủ đề",ne:"चर्चाको विषय",si:"මාතෘකාව",en:"topic"},
-{kanji:"国家公務員",reading:"こっかこうむいん",jp:"国の役所で働く職員。",zh:"国家公务员",vi:"công chức nhà nước",ne:"सरकारी कर्मचारी",si:"රජයේ නිලධාරියා",en:"national public servant"},
-{kanji:"導入",reading:"どうにゅう",jp:"新しいものを取り入れて始めること。",zh:"引入",vi:"đưa vào, áp dụng",ne:"लागू गर्नु",si:"හඳුන්වා දීම",en:"introduction; implementation"},
-{kanji:"魅力的",reading:"みりょくてき",jp:"人をひきつけるよさがあるようす。",zh:"有吸引力的",vi:"hấp dẫn",ne:"आकर्षक",si:"ආකර්ෂණීය",en:"attractive"},
-{kanji:"企業",reading:"きぎょう",jp:"商品やサービスを作って活動する会社。",zh:"企业",vi:"doanh nghiệp",ne:"उद्यम; कम्पनी",si:"ව්‍යාපාරික ආයතනය",en:"company; enterprise"},
-{kanji:"採用",reading:"さいよう",jp:"人を新しく職場に入れること。",zh:"录用，采用",vi:"tuyển dụng",ne:"भर्ना; नियुक्ति",si:"බඳවා ගැනීම",en:"hiring; recruitment"},
-{kanji:"アドバンテージ",reading:"あどばんてーじ",jp:"ほかより有利な点。",zh:"优势",vi:"lợi thế",ne:"फाइदा",si:"වාසිය",en:"advantage"},
-{kanji:"一括り",reading:"ひとくくり",jp:"いくつかをまとめて一つにすること。",zh:"一概而论，一并归类",vi:"gộp chung",ne:"एकै समूहमा राख्नु",si:"එකම ගොනුවකට එකතු කිරීම",en:"lumping together"},
-{kanji:"分類",reading:"ぶんるい",jp:"種類ごとに分けること。",zh:"分类",vi:"phân loại",ne:"वर्गीकरण",si:"වර්ගීකරණය",en:"classification"},
-{kanji:"総労働時間",reading:"そうろうどうじかん",jp:"全部合わせた働く時間。",zh:"总劳动时间",vi:"tổng thời gian lao động",ne:"कुल काम गर्ने समय",si:"මුළු වැඩ කරන කාලය",en:"total working hours"},
-{kanji:"減らす",reading:"へらす",jp:"少なくする。",zh:"减少",vi:"giảm bớt",ne:"घटाउनु",si:"අඩු කිරීම",en:"reduce"},
-{kanji:"否",reading:"いな",jp:"そうではないということ。",zh:"否，不",vi:"không",ne:"होइन",si:"නැත",en:"no; negation"},
-{kanji:"減額",reading:"げんがく",jp:"金額を少なくすること。",zh:"减额",vi:"giảm tiền",ne:"रकम घटाउनु",si:"මුදල අඩු කිරීම",en:"reduction in amount"},
-{kanji:"労働時間短縮",reading:"ろうどうじかんたんしゅく",jp:"働く時間を短くすること。",zh:"缩短劳动时间",vi:"rút ngắn thời gian lao động",ne:"काम गर्ने समय घटाउनु",si:"වැඩ කාලය කෙටි කිරීම",en:"reduction of working hours"},
-{kanji:"賃金維持型",reading:"ちんぎんいじがた",jp:"賃金を減らさずに保つ形。",zh:"工资维持型",vi:"kiểu giữ nguyên lương",ne:"तलब कायम रहने प्रकार",si:"වැටුප පවත්වාගෙන යන ආකාරය",en:"wage-maintaining type"},
-{kanji:"増やす",reading:"ふやす",jp:"多くする。",zh:"增加",vi:"tăng lên",ne:"बढाउनु",si:"වැඩි කිරීම",en:"increase"},
-{kanji:"パターン",reading:"ぱたーん",jp:"決まった型や形。",zh:"模式，类型",vi:"kiểu, mẫu",ne:"ढाँचा; प्रकार",si:"රටාව",en:"pattern"},
-{kanji:"制度",reading:"せいど",jp:"社会や組織で決められたしくみ。",zh:"制度",vi:"chế độ",ne:"प्रणाली",si:"ක්‍රමය",en:"system"},
-{kanji:"現実的",reading:"げんじつてき",jp:"実際に行いやすいようす。",zh:"现实的",vi:"thực tế",ne:"यथार्थपरक",si:"ප්‍රායෝගික",en:"realistic"},
-{kanji:"生産性",reading:"せいさんせい",jp:"どれだけ効率よく成果を出せるかという力。",zh:"生产率",vi:"năng suất",ne:"उत्पादकता",si:"ඵලදායිතාව",en:"productivity"},
-{kanji:"維持",reading:"いじ",jp:"そのままの状態を保つこと。",zh:"维持",vi:"duy trì",ne:"जोगाइराख्नु",si:"පවත්වාගෙන යාම",en:"maintain"},
-{kanji:"時給単価",reading:"じきゅうたんか",jp:"1時間あたりの賃金の金額。",zh:"时薪单价",vi:"mức lương theo giờ",ne:"घण्टाको ज्याला दर",si:"පැයක වැටුප් අගය",en:"hourly wage rate"},
-{kanji:"時間外労働",reading:"じかんがいろうどう",jp:"決められた時間をこえて働くこと。",zh:"加班劳动",vi:"lao động ngoài giờ",ne:"ओभरटाइम काम",si:"අමතර වැඩ කාලය",en:"overtime work"},
-{kanji:"割増賃金",reading:"わりましちんぎん",jp:"時間外労働などでもらう、ふつうより多い賃金。",zh:"加班工资",vi:"tiền lương tăng thêm",ne:"बढी दरको ज्याला",si:"අමතර වැටුප",en:"premium wage; overtime pay"},
-{kanji:"計算方法",reading:"けいさんほうほう",jp:"数字を出すためのやり方。",zh:"计算方法",vi:"phương pháp tính",ne:"गणना गर्ने तरिका",si:"ගණනය කිරීමේ ක්‍රමය",en:"calculation method"},
-{kanji:"労働基準法",reading:"ろうどうきじゅんほう",jp:"働く人を守るための基本的な法律。",zh:"劳动基准法",vi:"Luật Tiêu chuẩn Lao động",ne:"श्रम मापदण्ड कानुन",si:"කම්කරු ප්‍රමිතී නීතිය",en:"Labor Standards Act"},
-{kanji:"下回る",reading:"したまわる",jp:"それより少ない、低い。",zh:"低于",vi:"thấp hơn",ne:"भन्दा तल पर्नु",si:"පහළ යාම",en:"fall below"},
-{kanji:"社員",reading:"しゃいん",jp:"会社で働いている人。",zh:"公司职员",vi:"nhân viên công ty",ne:"कम्पनी कर्मचारी",si:"සේවකයා",en:"employee"},
-{kanji:"同意",reading:"どうい",jp:"賛成して認めること。",zh:"同意",vi:"đồng ý",ne:"सहमति",si:"එකඟතාව",en:"consent; agreement"},
-{kanji:"賃金減額型",reading:"ちんぎんげんがくがた",jp:"賃金を減らす形。",zh:"工资减额型",vi:"kiểu giảm lương",ne:"तलब घटाउने प्रकार",si:"වැටුප අඩු කරන ආකාරය",en:"wage-reduction type"},
-{kanji:"労働条件",reading:"ろうどうじょうけん",jp:"賃金や時間など、働くときの条件。",zh:"劳动条件",vi:"điều kiện lao động",ne:"कामका सर्तहरू",si:"වැඩ කරන කොන්දේසි",en:"working conditions"},
-{kanji:"不利益変更",reading:"ふりえきへんこう",jp:"働く人にとって不利になるように条件を変えること。",zh:"不利益变更",vi:"thay đổi bất lợi",ne:"अहितकर परिवर्तन",si:"අවාසිදායක වෙනස්කම",en:"disadvantageous change"},
-{kanji:"希望者",reading:"きぼうしゃ",jp:"それをしたいと思っている人。",zh:"希望者",vi:"người mong muốn",ne:"इच्छुक व्यक्ति",si:"ඉල්ලුම්කරු; කැමති පුද්ගලයා",en:"applicant; willing person"},
-{kanji:"事情",reading:"じじょう",jp:"その人やその場にある特別な理由や状況。",zh:"情况，缘由",vi:"hoàn cảnh, lý do",ne:"परिस्थिति",si:"තත්ත්වය; හේතුව",en:"circumstances"},
-{kanji:"育児",reading:"いくじ",jp:"子どもを育てること。",zh:"育儿",vi:"chăm sóc con nhỏ",ne:"बच्चा हुर्काउनु",si:"දරුවන් රැකබලා ගැනීම",en:"childcare"},
-{kanji:"介護",reading:"かいご",jp:"高齢者や病気の人の世話をすること。",zh:"护理，照护",vi:"chăm sóc điều dưỡng",ne:"हेरचाह",si:"සත්කාරය",en:"caregiving"},
-{kanji:"離職",reading:"りしょく",jp:"仕事をやめて職場を離れること。",zh:"离职",vi:"nghỉ việc",ne:"नोकरी छोड्नु",si:"රැකියාවෙන් ඉවත්වීම",en:"leaving a job"},
-{kanji:"防止",reading:"ぼうし",jp:"起こらないようにふせぐこと。",zh:"防止",vi:"ngăn chặn",ne:"रोकथाम",si:"වැළැක්වීම",en:"prevention"},
-{kanji:"メリット",reading:"めりっと",jp:"よい点。",zh:"优点，好处",vi:"lợi ích",ne:"फाइदा",si:"වාසිය",en:"benefit; merit"},
-{kanji:"所定労働時間",reading:"しょていろうどうじかん",jp:"会社などであらかじめ決められている働く時間。",zh:"规定劳动时间",vi:"thời giờ lao động quy định",ne:"निर्धारित काम गर्ने समय",si:"නියමිත වැඩ කාලය",en:"prescribed working hours"},
-{kanji:"検討",reading:"けんとう",jp:"よく調べて考えること。",zh:"研究，探讨",vi:"xem xét, cân nhắc",ne:"विचार-विमर्श",si:"සලකා බැලීම",en:"consideration; review"},
-{kanji:"限定正社員",reading:"げんていせいしゃいん",jp:"地域や仕事などが限られている正社員。",zh:"限定正式员工",vi:"nhân viên chính thức có điều kiện giới hạn",ne:"सीमित नियमित कर्मचारी",si:"සීමා සහිත ස්ථිර සේවකයා",en:"limited regular employee"},
-{kanji:"多様",reading:"たよう",jp:"いろいろな種類があること。",zh:"多样",vi:"đa dạng",ne:"विविध",si:"විවිධත්වය",en:"diverse"},
-{kanji:"正社員",reading:"せいしゃいん",jp:"期間の定めなく会社で働く社員。",zh:"正式员工，正式职员",vi:"nhân viên chính thức",ne:"स्थायी कर्मचारी",si:"ස්ථිර සේවකයා",en:"regular employee"},
-{kanji:"職務",reading:"しょくむ",jp:"仕事として担当する内容。",zh:"职务",vi:"nhiệm vụ công việc",ne:"कार्य दायित्व",si:"රාජකාරිය",en:"job duty; responsibility"},
-{kanji:"短縮",reading:"たんしゅく",jp:"時間や長さを短くすること。",zh:"缩短",vi:"rút ngắn",ne:"छोटो बनाउनु",si:"කෙටි කිරීම",en:"shortening"}
+{kanji:"労働時間",reading:"ろうどうじかん",jp:"働く時間。",zh:"劳动时间",vi:"thời gian lao động",ne:"काम गर्ने समय",si:"වැඩ කරන කාලය",en:"working hours",my:"အလုပ်ချိန်",mn:"ажлын цаг"},
+{kanji:"賃金",reading:"ちんぎん",jp:"働いたことでもらうお金。",zh:"工资",vi:"tiền lương",ne:"ज्याला; तलब",si:"වැටුප",en:"wages",my:"လုပ်ခလစာ",mn:"цалин хөлс"},
+{kanji:"観点",reading:"かんてん",jp:"物事を見る立場や考え方。",zh:"观点，角度",vi:"quan điểm, góc độ",ne:"दृष्टिकोण",si:"දෘෂ්ටිකෝණය",en:"point of view; perspective",my:"ရှုထောင့်",mn:"үзэл бодлын өнцөг"},
+{kanji:"週休3日制",reading:"しゅうきゅうみっかせい",jp:"1週間に休日が3日ある働き方の制度。",zh:"周休三日制",vi:"chế độ nghỉ 3 ngày mỗi tuần",ne:"सातामा ३ दिन बिदा प्रणाली",si:"සතියේ දින 3 නිවාඩු ක්‍රමය",en:"three-day weekend system",my:"တစ်ပတ်လျှင် သုံးရက်နားရက်စနစ်",mn:"долоо хоногт гурван өдөр амрах тогтолцоо"},
+{kanji:"話題",reading:"わだい",jp:"みんなが話していること。",zh:"话题",vi:"chủ đề",ne:"चर्चाको विषय",si:"මාතෘකාව",en:"topic",my:"ဆွေးနွေးနေသော အကြောင်းအရာ",mn:"ярианы сэдэв"},
+{kanji:"国家公務員",reading:"こっかこうむいん",jp:"国の役所で働く職員。",zh:"国家公务员",vi:"công chức nhà nước",ne:"सरकारी कर्मचारी",si:"රජයේ නිලධාරියා",en:"national public servant",my:"နိုင်ငံတော်ဝန်ထမ်း",mn:"төрийн албан хаагч"},
+{kanji:"導入",reading:"どうにゅう",jp:"新しいものを取り入れて始めること。",zh:"引入",vi:"đưa vào, áp dụng",ne:"लागू गर्नु",si:"හඳුන්වා දීම",en:"introduction; implementation",my:"စတင်မိတ်ဆက်အသုံးပြုခြင်း",mn:"нэвтрүүлэх"},
+{kanji:"魅力的",reading:"みりょくてき",jp:"人をひきつけるよさがあるようす。",zh:"有吸引力的",vi:"hấp dẫn",ne:"आकर्षक",si:"ආකර්ෂණීය",en:"attractive",my:"ဆွဲဆောင်မှုရှိသော",mn:"сэтгэл татам"},
+{kanji:"企業",reading:"きぎょう",jp:"商品やサービスを作って活動する会社。",zh:"企业",vi:"doanh nghiệp",ne:"उद्यम; कम्पनी",si:"ව්‍යාපාරික ආයතනය",en:"company; enterprise",my:"ကုမ္ပဏီ",mn:"аж ахуйн нэгж"},
+{kanji:"採用",reading:"さいよう",jp:"人を新しく職場に入れること。",zh:"录用，采用",vi:"tuyển dụng",ne:"भर्ना; नियुक्ति",si:"බඳවා ගැනීම",en:"hiring; recruitment",my:"အလုပ်ခန့်ခြင်း",mn:"ажилд авах"},
+{kanji:"アドバンテージ",reading:"あどばんてーじ",jp:"ほかより有利な点。",zh:"优势",vi:"lợi thế",ne:"फाइदा",si:"වාසිය",en:"advantage",my:"အားသာချက်",mn:"давуу тал"},
+{kanji:"一括り",reading:"ひとくくり",jp:"いくつかをまとめて一つにすること。",zh:"一概而论，一并归类",vi:"gộp chung",ne:"एकै समूहमा राख्नु",si:"එකම ගොනුවකට එකතු කිරීම",en:"lumping together",my:"တစ်စုတည်းအဖြစ် စုစည်းခြင်း",mn:"нэг бүлэгт нэгтгэх"},
+{kanji:"分類",reading:"ぶんるい",jp:"種類ごとに分けること。",zh:"分类",vi:"phân loại",ne:"वर्गीकरण",si:"වර්ගීකරණය",en:"classification",my:"အမျိုးအစားခွဲခြင်း",mn:"ангилах"},
+{kanji:"総労働時間",reading:"そうろうどうじかん",jp:"全部合わせた働く時間。",zh:"总劳动时间",vi:"tổng thời gian lao động",ne:"कुल काम गर्ने समय",si:"මුළු වැඩ කරන කාලය",en:"total working hours",my:"စုစုပေါင်း အလုပ်ချိန်",mn:"нийт ажлын цаг"},
+{kanji:"減らす",reading:"へらす",jp:"少なくする。",zh:"减少",vi:"giảm bớt",ne:"घटाउनु",si:"අඩු කිරීම",en:"reduce",my:"လျှော့ချသည်",mn:"багасгах"},
+{kanji:"否",reading:"いな",jp:"そうではないということ。",zh:"否，不",vi:"không",ne:"होइन",si:"නැත",en:"no; negation",my:"မဟုတ်ခြင်း",mn:"үгүй"},
+{kanji:"減額",reading:"げんがく",jp:"金額を少なくすること。",zh:"减额",vi:"giảm tiền",ne:"रकम घटाउनु",si:"මුදල අඩු කිරීම",en:"reduction in amount",my:"ငွေပမာဏ လျှော့ချခြင်း",mn:"мөнгөн дүнг бууруулах"},
+{kanji:"労働時間短縮",reading:"ろうどうじかんたんしゅく",jp:"働く時間を短くすること。",zh:"缩短劳动时间",vi:"rút ngắn thời gian lao động",ne:"काम गर्ने समय घटाउनु",si:"වැඩ කාලය කෙටි කිරීම",en:"reduction of working hours",my:"အလုပ်ချိန်တိုစေခြင်း",mn:"ажлын цагийг богиносгох"},
+{kanji:"賃金維持型",reading:"ちんぎんいじがた",jp:"賃金を減らさずに保つ形。",zh:"工资维持型",vi:"kiểu giữ nguyên lương",ne:"तलब कायम रहने प्रकार",si:"වැටුප පවත්වාගෙන යන ආකාරය",en:"wage-maintaining type",my:"လုပ်ခလစာ မလျှော့ဘဲ ထိန်းသိမ်းသည့်ပုံစံ",mn:"цалин хөлсийг хэвээр хадгалах хэлбэр"},
+{kanji:"増やす",reading:"ふやす",jp:"多くする。",zh:"增加",vi:"tăng lên",ne:"बढाउनु",si:"වැඩි කිරීම",en:"increase",my:"တိုးမြှင့်သည်",mn:"нэмэгдүүлэх"},
+{kanji:"パターン",reading:"ぱたーん",jp:"決まった型や形。",zh:"模式，类型",vi:"kiểu, mẫu",ne:"ढाँचा; प्रकार",si:"රටාව",en:"pattern",my:"ပုံစံ",mn:"хэлбэр, загвар"},
+{kanji:"制度",reading:"せいど",jp:"社会や組織で決められたしくみ。",zh:"制度",vi:"chế độ",ne:"प्रणाली",si:"ක්‍රමය",en:"system",my:"စနစ်",mn:"тогтолцоо"},
+{kanji:"現実的",reading:"げんじつてき",jp:"実際に行いやすいようす。",zh:"现实的",vi:"thực tế",ne:"यथार्थपरक",si:"ප්‍රායෝගික",en:"realistic",my:"လက်တွေ့ကျသော",mn:"бодитой"},
+{kanji:"生産性",reading:"せいさんせい",jp:"どれだけ効率よく成果を出せるかという力。",zh:"生产率",vi:"năng suất",ne:"उत्पादकता",si:"ඵලදායිතාව",en:"productivity",my:"ထုတ်လုပ်နိုင်စွမ်း",mn:"бүтээмж"},
+{kanji:"維持",reading:"いじ",jp:"そのままの状態を保つこと。",zh:"维持",vi:"duy trì",ne:"जोगाइराख्नु",si:"පවත්වාගෙන යාම",en:"maintain",my:"ထိန်းသိမ်းခြင်း",mn:"хэвээр хадгалах"},
+{kanji:"時給単価",reading:"じきゅうたんか",jp:"1時間あたりの賃金の金額。",zh:"时薪单价",vi:"mức lương theo giờ",ne:"घण्टाको ज्याला दर",si:"පැයක වැටුප් අගය",en:"hourly wage rate",my:"တစ်နာရီလုပ်ခနှုန်း",mn:"цагийн цалингийн хэмжээ"},
+{kanji:"時間外労働",reading:"じかんがいろうどう",jp:"決められた時間をこえて働くこと。",zh:"加班劳动",vi:"lao động ngoài giờ",ne:"ओभरटाइम काम",si:"අමතර වැඩ කාලය",en:"overtime work",my:"အချိန်ပိုအလုပ်",mn:"илүү цагийн ажил"},
+{kanji:"割増賃金",reading:"わりましちんぎん",jp:"時間外労働などでもらう、ふつうより多い賃金。",zh:"加班工资",vi:"tiền lương tăng thêm",ne:"बढी दरको ज्याला",si:"අමතර වැටුප",en:"premium wage; overtime pay",my:"အချိန်ပိုအတွက် အပိုလုပ်ခ",mn:"илүү цагийн нэмэгдэл хөлс"},
+{kanji:"計算方法",reading:"けいさんほうほう",jp:"数字を出すためのやり方。",zh:"计算方法",vi:"phương pháp tính",ne:"गणना गर्ने तरिका",si:"ගණනය කිරීමේ ක්‍රමය",en:"calculation method",my:"တွက်ချက်နည်း",mn:"тооцоолох арга"},
+{kanji:"労働基準法",reading:"ろうどうきじゅんほう",jp:"働く人を守るための基本的な法律。",zh:"劳动基准法",vi:"Luật Tiêu chuẩn Lao động",ne:"श्रम मापदण्ड कानुन",si:"කම්කරු ප්‍රමිතී නීතිය",en:"Labor Standards Act",my:"အလုပ်သမားစံနှုန်းဥပဒေ",mn:"Хөдөлмөрийн стандартын тухай хууль"},
+{kanji:"下回る",reading:"したまわる",jp:"それより少ない、低い。",zh:"低于",vi:"thấp hơn",ne:"भन्दा तल पर्नु",si:"පහළ යාම",en:"fall below",my:"အောက်လျော့နည်းသည်",mn:"доогуур байх"},
+{kanji:"社員",reading:"しゃいん",jp:"会社で働いている人。",zh:"公司职员",vi:"nhân viên công ty",ne:"कम्पनी कर्मचारी",si:"සේවකයා",en:"employee",my:"ကုမ္ပဏီဝန်ထမ်း",mn:"компанийн ажилтан"},
+{kanji:"同意",reading:"どうい",jp:"賛成して認めること。",zh:"同意",vi:"đồng ý",ne:"सहमति",si:"එකඟතාව",en:"consent; agreement",my:"သဘောတူညီခြင်း",mn:"зөвшөөрөх"},
+{kanji:"賃金減額型",reading:"ちんぎんげんがくがた",jp:"賃金を減らす形。",zh:"工资减额型",vi:"kiểu giảm lương",ne:"तलब घटाउने प्रकार",si:"වැටුප අඩු කරන ආකාරය",en:"wage-reduction type",my:"လုပ်ခလစာ လျှော့ချသည့်ပုံစံ",mn:"цалин хөлсийг бууруулах хэлбэр"},
+{kanji:"労働条件",reading:"ろうどうじょうけん",jp:"賃金や時間など、働くときの条件。",zh:"劳动条件",vi:"điều kiện lao động",ne:"कामका सर्तहरू",si:"වැඩ කරන කොන්දේසි",en:"working conditions",my:"အလုပ်လုပ်ကိုင်မှု အခြေအနေများ",mn:"хөдөлмөрийн нөхцөл"},
+{kanji:"不利益変更",reading:"ふりえきへんこう",jp:"働く人にとって不利になるように条件を変えること。",zh:"不利益变更",vi:"thay đổi bất lợi",ne:"अहितकर परिवर्तन",si:"අවාසිදායක වෙනස්කම",en:"disadvantageous change",my:"အလုပ်သမားအတွက် အကျိုးမရှိစေသော အခြေအနေပြောင်းလဲမှု",mn:"ажилтанд ашиггүй нөхцөлийн өөрчлөлт"},
+{kanji:"希望者",reading:"きぼうしゃ",jp:"それをしたいと思っている人。",zh:"希望者",vi:"người mong muốn",ne:"इच्छुक व्यक्ति",si:"ඉල්ලුම්කරු; කැමති පුද්ගලයා",en:"applicant; willing person",my:"ဆန္ဒရှိသူ",mn:"хүсэлт гаргагч"},
+{kanji:"事情",reading:"じじょう",jp:"その人やその場にある特別な理由や状況。",zh:"情况，缘由",vi:"hoàn cảnh, lý do",ne:"परिस्थिति",si:"තත්ත්වය; හේතුව",en:"circumstances",my:"အကြောင်းအခြေအနေ",mn:"нөхцөл байдал"},
+{kanji:"育児",reading:"いくじ",jp:"子どもを育てること。",zh:"育儿",vi:"chăm sóc con nhỏ",ne:"बच्चा हुर्काउनु",si:"දරුවන් රැකබලා ගැනීම",en:"childcare",my:"ကလေးပြုစုပျိုးထောင်ခြင်း",mn:"хүүхэд асрах, өсгөх"},
+{kanji:"介護",reading:"かいご",jp:"高齢者や病気の人の世話をすること。",zh:"护理，照护",vi:"chăm sóc điều dưỡng",ne:"हेरचाह",si:"සත්කාරය",en:"caregiving",my:"သက်ကြီးရွယ်အို သို့မဟုတ် လူနာကို ပြုစုစောင့်ရှောက်ခြင်း",mn:"өндөр настан, өвчтөн асрах"},
+{kanji:"離職",reading:"りしょく",jp:"仕事をやめて職場を離れること。",zh:"离职",vi:"nghỉ việc",ne:"नोकरी छोड्नु",si:"රැකියාවෙන් ඉවත්වීම",en:"leaving a job",my:"အလုပ်မှထွက်ခြင်း",mn:"ажлаас гарах"},
+{kanji:"防止",reading:"ぼうし",jp:"起こらないようにふせぐこと。",zh:"防止",vi:"ngăn chặn",ne:"रोकथाम",si:"වැළැක්වීම",en:"prevention",my:"ကာကွယ်တားဆီးခြင်း",mn:"урьдчилан сэргийлэх"},
+{kanji:"メリット",reading:"めりっと",jp:"よい点。",zh:"优点，好处",vi:"lợi ích",ne:"फाइदा",si:"වාසිය",en:"benefit; merit",my:"ကောင်းကျိုး",mn:"давуу тал"},
+{kanji:"所定労働時間",reading:"しょていろうどうじかん",jp:"会社などであらかじめ決められている働く時間。",zh:"规定劳动时间",vi:"thời giờ lao động quy định",ne:"निर्धारित काम गर्ने समय",si:"නියමිත වැඩ කාලය",en:"prescribed working hours",my:"ကြိုတင်သတ်မှတ်ထားသော အလုပ်ချိန်",mn:"тогтоосон ажлын цаг"},
+{kanji:"検討",reading:"けんとう",jp:"よく調べて考えること。",zh:"研究，探讨",vi:"xem xét, cân nhắc",ne:"विचार-विमर्श",si:"සලකා බැලීම",en:"consideration; review",my:"လေ့လာစဉ်းစားခြင်း",mn:"судлан хэлэлцэх"},
+{kanji:"限定正社員",reading:"げんていせいしゃいん",jp:"地域や仕事などが限られている正社員。",zh:"限定正式员工",vi:"nhân viên chính thức có điều kiện giới hạn",ne:"सीमित नियमित कर्मचारी",si:"සීමා සහිත ස්ථිර සේවකයා",en:"limited regular employee",my:"အလုပ်နေရာ သို့မဟုတ် တာဝန်ကန့်သတ်ထားသော အမြဲတမ်းဝန်ထမ်း",mn:"ажлын байр эсвэл үүрэг нь хязгаарлагдсан үндсэн ажилтан"},
+{kanji:"多様",reading:"たよう",jp:"いろいろな種類があること。",zh:"多样",vi:"đa dạng",ne:"विविध",si:"විවිධත්වය",en:"diverse",my:"အမျိုးမျိုးသော",mn:"олон янзын"},
+{kanji:"正社員",reading:"せいしゃいん",jp:"期間の定めなく会社で働く社員。",zh:"正式员工，正式职员",vi:"nhân viên chính thức",ne:"स्थायी कर्मचारी",si:"ස්ථිර සේවකයා",en:"regular employee",my:"အမြဲတမ်းဝန်ထမ်း",mn:"үндсэн ажилтан"},
+{kanji:"職務",reading:"しょくむ",jp:"仕事として担当する内容。",zh:"职务",vi:"nhiệm vụ công việc",ne:"कार्य दायित्व",si:"රාජකාරිය",en:"job duty; responsibility",my:"အလုပ်တာဝန်",mn:"ажлын үүрэг"},
+{kanji:"短縮",reading:"たんしゅく",jp:"時間や長さを短くすること。",zh:"缩短",vi:"rút ngắn",ne:"छोटो बनाउनु",si:"කෙටි කිරීම",en:"shortening",my:"တိုစေခြင်း",mn:"богиносгох"}
 ];
 
-const tabBtns=document.querySelectorAll('.tabBtn');
-const panels=document.querySelectorAll('.panel');
+const tabBtns=document.querySelectorAll('.tabBtn'); const panels=document.querySelectorAll('.panel');
 tabBtns.forEach(btn=>btn.addEventListener('click',()=>{tabBtns.forEach(b=>b.classList.remove('active'));btn.classList.add('active');panels.forEach(p=>p.classList.add('hidden'));const target=document.getElementById(btn.dataset.target);target.classList.remove('hidden');target.scrollIntoView({behavior:'smooth',block:'start'});}));
 
 const vocabGrid=document.getElementById('vocabGrid');
+const languageSelect=document.getElementById('languageSelect');
+const LANGUAGES={
+  zh:{label:'中国語',lang:'zh'},
+  vi:{label:'ベトナム語',lang:'vi'},
+  ne:{label:'ネパール語',lang:'ne'},
+  si:{label:'シンハラ語',lang:'si'},
+  my:{label:'ミャンマー語',lang:'my'},
+  mn:{label:'モンゴル語',lang:'mn'},
+  en:{label:'英語',lang:'en'}
+};
+const LANGUAGE_KEYS=Object.keys(LANGUAGES);
+function loadLanguage(){
+  try{
+    const saved=localStorage.getItem('kanjiQuizTranslationLanguage');
+    return [...LANGUAGE_KEYS,'all'].includes(saved)?saved:'en';
+  }catch(e){return 'en'}
+}
+function saveLanguage(lang){
+  try{localStorage.setItem('kanjiQuizTranslationLanguage',lang)}catch(e){}
+}
+let selectedLanguage=loadLanguage();
+languageSelect.value=selectedLanguage;
+
+function translationHtml(w){
+  const block=(key)=>{
+    const info=LANGUAGES[key];
+    return `<div class="meaningBlock"><div class="meaningLabel">${info.label}</div><div lang="${info.lang}">${w[key]}</div></div>`;
+  };
+  return selectedLanguage==='all'
+    ? LANGUAGE_KEYS.map(block).join('')
+    : block(selectedLanguage);
+}
+function getFilteredWords(){
+  const q=document.getElementById('searchInput').value.trim().toLowerCase();
+  return q?WORDS.filter(w=>Object.values(w).some(v=>String(v).toLowerCase().includes(q))):WORDS;
+}
 function renderVocab(list){
   vocabGrid.innerHTML='';
   list.forEach((w,i)=>{
     const div=document.createElement('div');
     div.className='vocabItem';
-    div.innerHTML=`<button class="vocabHeader" type="button"><span>${i+1}. ${w.kanji}</span><span>タップでひらく</span></button><div class="vocabBody"><div class="meaningBlock"><div class="meaningLabel">読み</div><div>${w.reading}</div></div><div class="meaningBlock"><div class="meaningLabel">やさしい日本語</div><div>${w.jp}</div></div><div class="meaningBlock"><div class="meaningLabel">中国語</div><div>${w.zh}</div></div><div class="meaningBlock"><div class="meaningLabel">ベトナム語</div><div>${w.vi}</div></div><div class="meaningBlock"><div class="meaningLabel">ネパール語</div><div>${w.ne}</div></div><div class="meaningBlock"><div class="meaningLabel">シンハラ語</div><div>${w.si}</div></div><div class="meaningBlock"><div class="meaningLabel">英語</div><div>${w.en}</div></div></div>`;
+    div.innerHTML=`<button class="vocabHeader" type="button"><span>${i+1}. ${w.kanji}</span><span>タップでひらく</span></button><div class="vocabBody"><div class="meaningBlock"><div class="meaningLabel">読み</div><div>${w.reading}</div></div><div class="meaningBlock"><div class="meaningLabel">やさしい日本語</div><div>${w.jp}</div></div>${translationHtml(w)}</div>`;
     div.querySelector('.vocabHeader').addEventListener('click',()=>div.classList.toggle('open'));
     vocabGrid.appendChild(div);
   });
 }
 renderVocab(WORDS);
-document.getElementById('searchInput').addEventListener('input',e=>{const q=e.target.value.trim().toLowerCase();const filtered=WORDS.filter(w=>Object.values(w).some(v=>String(v).toLowerCase().includes(q)));renderVocab(filtered);});
+languageSelect.addEventListener('change',()=>{
+  selectedLanguage=languageSelect.value;
+  saveLanguage(selectedLanguage);
+  renderVocab(getFilteredWords());
+});
+document.getElementById('searchInput').addEventListener('input',()=>renderVocab(getFilteredWords()));
 document.getElementById('openAllBtn').addEventListener('click',()=>document.querySelectorAll('.vocabItem').forEach(x=>x.classList.add('open')));
 document.getElementById('closeAllBtn').addEventListener('click',()=>document.querySelectorAll('.vocabItem').forEach(x=>x.classList.remove('open')));
 
